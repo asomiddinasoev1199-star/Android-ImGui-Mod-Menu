@@ -115,9 +115,9 @@ void DrawMenu() {
                 if (tr == nullptr) continue;
                 Vector3 pos = get_position(tr);
                 Vector3 screenPos = WorldToScreenPoint(cam, pos);
-                if (screenPos.z > 0) {
-                    float x = screenPos.x;
-                    float y = screenH - screenPos.y;
+                if (screenPos.Z > 0) {
+                    float x = screenPos.X;
+                    float y = screenH - screenPos.Y;
                     draw->AddRect(ImVec2(x - 25, y - 50), ImVec2(x + 25, y + 10), IM_COL32(255, 0, 0, 255), 0.0f, 0, 2.0f);
                 }
             }
