@@ -1,4 +1,4 @@
-name: Build Ninja Arashi Mod
+name: Build Ninja Arashi SO
 on: [push, workflow_dispatch]
 jobs:
   build:
@@ -12,20 +12,23 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-      - name: Install Exact NDK & Fix All Versions
+      - name: Install Exact NDK
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;25.1.8937393"
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           echo "ndk.dir=$ANDROID_HOME/ndk/25.1.8937393" >> local.properties
           find . -type f -name "*.gradle*" -exec sed -i 's/24.0.7856742/25.1.8937393/g' {} +
-          find . -type f -name "*.gradle*" -exec sed -i 's|mavenCentral()|maven { url "https://googleapis.com" }; mavenCentral()|g' {} +
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
-      - name: Build APK
-        run: ./gradlew assembleDebug --no-daemon
-      - name: Extract and Upload .so
+      - name: Build Only .so Libraries
+        run: ./gradlew externalNativeBuildDebug --no-daemon
+      - name: Collect .so files
+        run: |
+          mkdir -p final_so/arm64-v8a
+          find app/build -name "*.so" -exec cp {} final_so/arm64-v8a/ \;
+      - name: Upload .so
         uses: actions/upload-artifact@v4
         with:
-          name: NinjaArashi-ModMenu
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: NinjaArashi-SO
+          path: final_so/
