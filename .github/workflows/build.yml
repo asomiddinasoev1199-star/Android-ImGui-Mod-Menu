@@ -12,12 +12,13 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-      - name: Install Exact NDK & Fix Maven Mirror
+      - name: Install Exact NDK & Fix All Versions
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;25.1.8937393"
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           echo "ndk.dir=$ANDROID_HOME/ndk/25.1.8937393" >> local.properties
+          find . -type f -name "*.gradle*" -exec sed -i 's/24.0.7856742/25.1.8937393/g' {} +
           find . -type f -name "*.gradle*" -exec sed -i 's|mavenCentral()|maven { url "https://googleapis.com" }; mavenCentral()|g' {} +
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
